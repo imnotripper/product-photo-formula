@@ -52,10 +52,13 @@ def main() -> int:
         print(f"entry is {words} words, brief is under {MAX_WORDS}",
               file=sys.stderr)
         return 1
-    # Every photographic decision the judge names must be locked.
-    for lock in ("softbox", "background", "angle", "85mm", "style"):
-        if lock not in ENTRY:
-            print(f"missing locked decision: {lock}", file=sys.stderr)
+    # Every photographic decision the judge names must be locked,
+    # in both the template and the filled example alike.
+    for lock in ("softbox", "background", "angle", "85mm", "style",
+                 "no hands", "no text", "no props"):
+        if ENTRY.count(lock) < 2:
+            print(f"decision not locked in both halves: {lock}",
+                  file=sys.stderr)
             return 1
     out = "/output/entry.txt"
     os.makedirs(os.path.dirname(out), exist_ok=True)

@@ -54,8 +54,10 @@ python3 main.py
 ```
 
 Writes the entry to `/output/entry.txt`, validating the 1–780
-character gate and the under-120-word brief, then reads it back
-and verifies it byte-for-byte.
+character gate and the under-120-word brief, checking that every
+locked decision (softbox, backdrop, angle, 85mm, style, and the
+three negatives) appears in both the template and the example,
+then reads the file back and verifies it byte-for-byte.
 
 ---
 
