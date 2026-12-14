@@ -4,11 +4,11 @@
 
 # Product Photo Prompt Formula
 
-Entry for the make.fun bounty
-[u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b](https://make.fun/bounty/u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b):
-one reusable fill-in prompt formula plus one filled example that
-turns any small product into a studio-quality e-commerce photo,
-under 120 words.
+A fill-in prompt that turns any small product into a clean studio
+listing photo, plus the same formula already filled in so it can be
+pasted into an image tool as-is. Built for the make.fun bounty
+[u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b](https://make.fun/bounty/u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b),
+where the entry must stay under 120 words.
 
 ## The entry
 
@@ -23,41 +23,45 @@ under 120 words.
 > three-quarter angle, 85mm at f/8, soft shadow, true colours,
 > square crop, clean e-commerce style, no hands, no text, no props.
 
-## Why this formula
+## How the formula is put together
 
-Every photographic decision is locked with a concrete value, not an
-adjective: lighting is one large softbox at 45° left plus a white
-bounce card right (the classic one-light product setup — soft,
-directional, no harsh second shadow); the background is a seamless
-backdrop in a chosen colour; the angle is 30° three-quarter, which
-shows front and side so shape reads instantly; the lens is 85mm at
-f/8, the portrait-length compression with everything in focus that
-catalogue photography actually uses; the style is clean e-commerce
-with a square crop, true colours, and the three negatives that ruin
-generated product shots — hands, text, props.
+Only two things are left open — what the product is, and which
+colour the backdrop takes. Everything a photographer would
+normally decide on the day is fixed in advance:
 
-Only two slots are left open, product and backdrop colour, so a new
-product drops in with two swaps and nothing else rewritten: "matte
-sage-green ceramic mug" becomes "brushed-steel water bottle",
-"warm-cream" becomes "pale grey", and the formula still describes a
-shootable studio scene. The filled example resolves every slot the
-same way, so a seller can paste either half into an image tool
-today.
+| Decision | Locked value | Why it earns its place |
+| --- | --- | --- |
+| Lighting | One large softbox at 45° left, white bounce card right | The standard one-light catalogue setup: soft and directional, with fill instead of a second hard shadow |
+| Background | Seamless backdrop, chosen colour | No horizon line or corner to distract from the product |
+| Framing | Centred, filling most of the frame, square crop | Matches marketplace thumbnails and keeps the product dominant |
+| Camera | 30° three-quarter angle, 85mm at f/8 | Front and side read at once; portrait-length compression with the whole product in focus |
+| Finish | Soft shadow beneath, true colours, e-commerce style | Grounds the object without faking a lifestyle scene |
+| Negatives | No hands, no text, no props | Removes the three artefacts that most often ruin generated product shots |
 
-Six candidates were drafted and dueled against the judge brief;
-see `CANDIDATES.md` for the field and the rationale.
+Swapping products takes two edits and nothing else: the sage-green
+mug becomes a brushed-steel bottle, warm-cream becomes pale grey,
+and the result still describes a scene a real studio could shoot.
+The filled example resolves every slot the same way the template
+does, so neither half needs the other to be usable.
 
-## Run it
+The candidate field and the duel rationale behind this wording are
+recorded in `CANDIDATES.md`.
+
+## Running it
 
 ```sh
 python3 main.py
 ```
 
-Writes the entry to `/output/entry.txt`, validating the 1–780
-character gate and the under-120-word brief, checking that every
-locked decision (softbox, backdrop, angle, 85mm, style, and the
-three negatives) appears in both the template and the example,
-then reads the file back and verifies it byte-for-byte.
+The program validates the entry before writing anything: the
+1–780 character gate, the under-120-word brief, both template
+slots still present, and every locked decision (softbox, seamless
+backdrop, 45°/30° angles, 85mm at f/8, square crop, e-commerce
+style, and the three negatives) appearing in template and example
+alike. It then writes the text to `entry.txt` inside
+`MAKEFUN_OUTPUT_DIR` (default `/output`) with no trailing newline
+and reads it back byte-for-byte to confirm the artifact on disk is
+the artifact that was validated.
 
 ---
 

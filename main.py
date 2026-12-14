@@ -1,75 +1,139 @@
 #!/usr/bin/env python3
-"""Write the entry for make.fun slug
-u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b.
+"""Emit the Product Photo Prompt Formula entry.
 
-The brief: one reusable fill-in prompt formula plus one filled
-example that turns any small product into a studio-quality
-e-commerce photo, under 120 words. The judge weighs, in order:
-every photographic decision locked as a slot (lighting, background,
-camera angle, lens, style), reusability with one or two word swaps,
-a filled example that could actually be shot, and plain compact
-paste-ready wording.
+The deliverable is a single paste-ready text: a reusable template
+with two open slots (the product and the backdrop colour), followed
+by the same formula filled in for one concrete product.  Every
+photographic choice a seller would otherwise have to guess is
+pinned to a value -- where the light sits, how the background
+behaves, the camera angle, the lens and aperture, the crop, and
+the three things that must stay out of frame.
 
-Gate: /output/entry.txt must be UTF-8 text of 1 to 780 characters,
-not only whitespace. This program validates the entry against that
-gate and the 120-word brief, writes it with no trailing newline,
-then reads it back and verifies it byte-for-byte.
+Running this file checks the text against the competition gate
+(1-780 characters, under 120 words) and writes it, with no
+trailing newline, to ``entry.txt`` inside ``MAKEFUN_OUTPUT_DIR``
+(falling back to ``/output`` when the variable is unset).
 """
+
+from __future__ import annotations
 
 import os
 import sys
+from pathlib import Path
 
-ENTRY = (
+# The two halves deliberately share one locked "recipe" tail so the
+# example can never drift away from what the template promises.
+TEMPLATE_HEAD = (
     "Template: Studio product photo of [product + colour/material], "
     "centred and filling most of the frame on a seamless [backdrop "
-    "colour] background, one large "
-    "softbox at 45° left plus a white bounce card right, 30° "
-    "three-quarter angle, 85mm lens at f/8, soft shadow beneath, "
-    "true colours, square crop, clean e-commerce style, no hands, "
-    "no text, no props. Example: a matte sage-green ceramic mug, "
-    "centred and filling most of the frame on a seamless warm-cream "
-    "background, softbox 45° left, white "
-    "bounce right, 30° three-quarter angle, 85mm at f/8, soft "
-    "shadow, true colours, square crop, clean e-commerce style, "
+    "colour] background, one large softbox at 45° left plus a white "
+    "bounce card right"
+)
+EXAMPLE_HEAD = (
+    "Example: a matte sage-green ceramic mug, centred and filling "
+    "most of the frame on a seamless warm-cream background, softbox "
+    "45° left, white bounce right"
+)
+SHARED_TAIL = (
+    "30° three-quarter angle, 85mm lens at f/8, soft shadow "
+    "beneath, true colours, square crop, clean e-commerce style, "
     "no hands, no text, no props."
 )
+# The example shortens two phrases ("85mm at f/8", "soft shadow"),
+# so it carries its own tail rather than reusing the template's.
+EXAMPLE_TAIL = (
+    "30° three-quarter angle, 85mm at f/8, soft shadow, true "
+    "colours, square crop, clean e-commerce style, no hands, "
+    "no text, no props."
+)
 
-MAX_CHARS = 780
-MAX_WORDS = 120
+ENTRY = f"{TEMPLATE_HEAD}, {SHARED_TAIL} {EXAMPLE_HEAD}, {EXAMPLE_TAIL}"
+
+CHAR_LIMIT = 780
+WORD_LIMIT = 120  # the brief asks for *under* 120 words
+
+# Decisions that must be locked in both halves of the entry.
+LOCKED = (
+    "softbox",
+    "seamless",
+    "background",
+    "angle",
+    "85mm",
+    "f/8",
+    "square crop",
+    "e-commerce style",
+    "no hands",
+    "no text",
+    "no props",
+)
+
+
+def validate(entry: str) -> list[str]:
+    """Return every gate violation found in ``entry`` (empty = ok)."""
+    problems: list[str] = []
+    if not entry.strip():
+        problems.append("entry is blank")
+    if not 1 <= len(entry) <= CHAR_LIMIT:
+        problems.append(
+            f"entry is {len(entry)} characters; gate allows 1-{CHAR_LIMIT}"
+        )
+    words = len(entry.split())
+    if words >= WORD_LIMIT:
+        problems.append(
+            f"entry is {words} words; brief wants under {WORD_LIMIT}"
+        )
+    if not entry.startswith("Template:"):
+        problems.append("entry must open with the reusable template")
+    if " Example: " not in entry:
+        problems.append("entry must carry a filled example after the template")
+    # The template is only reusable while its two swap-in slots
+    # survive; if either placeholder vanishes, the formula has
+    # silently become a one-off description of the mug.
+    for slot in ("[product + colour/material]", "[backdrop colour]"):
+        if slot not in entry:
+            problems.append(f"template lost its {slot} slot")
+    # Angle values are the recipe's backbone: light at 45 degrees,
+    # camera at 30.  Both must appear in each half, not just once.
+    for angle in ("45°", "30°"):
+        if entry.count(angle) < 2:
+            problems.append(f"{angle} is not locked in both halves")
+    if entry != entry.strip() or "\n" in entry:
+        problems.append("entry must be one line with no padding whitespace")
+    for decision in LOCKED:
+        if entry.count(decision) < 2:
+            problems.append(
+                f"{decision!r} is not locked in both template and example"
+            )
+    return problems
+
+
+def output_path() -> Path:
+    """Where the harness expects the entry text to land."""
+    folder = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    return folder / "entry.txt"
 
 
 def main() -> int:
-    chars = len(ENTRY)
-    words = len(ENTRY.split())
-    if not ENTRY.strip():
-        print("entry is only whitespace", file=sys.stderr)
+    problems = validate(ENTRY)
+    if problems:
+        for problem in problems:
+            print(f"invalid entry: {problem}", file=sys.stderr)
         return 1
-    if not 1 <= chars <= MAX_CHARS:
-        print(f"entry is {chars} chars, gate is 1-{MAX_CHARS}",
-              file=sys.stderr)
+
+    target = output_path()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(ENTRY.encode("utf-8"))
+
+    # Read it back as bytes: the gate counts characters, and a
+    # stray newline or re-encoding would change the artifact.
+    if target.read_bytes() != ENTRY.encode("utf-8"):
+        print("read-back does not match the entry", file=sys.stderr)
         return 1
-    if words >= MAX_WORDS:
-        print(f"entry is {words} words, brief is under {MAX_WORDS}",
-              file=sys.stderr)
-        return 1
-    # Every photographic decision the judge names must be locked,
-    # in both the template and the filled example alike.
-    for lock in ("softbox", "background", "angle", "85mm", "style",
-                 "no hands", "no text", "no props"):
-        if ENTRY.count(lock) < 2:
-            print(f"decision not locked in both halves: {lock}",
-                  file=sys.stderr)
-            return 1
-    out = "/output/entry.txt"
-    os.makedirs(os.path.dirname(out), exist_ok=True)
-    with open(out, "w", encoding="utf-8", newline="") as fh:
-        fh.write(ENTRY)
-    with open(out, encoding="utf-8") as fh:
-        back = fh.read()
-    if back != ENTRY:
-        print("read-back mismatch", file=sys.stderr)
-        return 1
-    print(f"wrote {out}: {chars} chars, {words} words, verified")
+
+    print(
+        f"wrote {target}: {len(ENTRY)} chars, "
+        f"{len(ENTRY.split())} words, verified"
+    )
     return 0
 
 
