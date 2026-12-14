@@ -97,8 +97,10 @@ def validate(entry: str) -> list[str]:
     for angle in ("45°", "30°"):
         if entry.count(angle) < 2:
             problems.append(f"{angle} is not locked in both halves")
-    if entry != entry.strip() or "\n" in entry:
-        problems.append("entry must be one line with no padding whitespace")
+    if entry != entry.strip() or "\n" in entry or "  " in entry:
+        problems.append(
+            "entry must be one line with single spaces and no padding"
+        )
     for decision in LOCKED:
         if entry.count(decision) < 2:
             problems.append(
